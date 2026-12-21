@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>All Out Bites</title>
+<meta name="description" content="Personal restaurant scorecard: rate places and dishes 1-10, rankings, want-to-try list.">
+<meta name="theme-color" content="#14110F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bites">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14110F;--card:#1F1A16;--line:#2E2620;--tx:#F5EFE8;--mu:#A39889;--ac:#FF5A1F;--ac2:#FF8A3D;--ok:#4ADE80;--bad:#F87171}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx)}
+body{font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 14px 0}
+h1{font-size:30px;font-weight:800;letter-spacing:-.6px;line-height:1.05}
+h1 span{color:var(--ac)}
+.sub{color:var(--mu);font-size:13px;margin-top:3px}
+.s{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:800;line-height:1}
+.badge{min-width:52px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:25px;color:#0B0908;flex:none;padding:0 6px}
+.gold{background:linear-gradient(135deg,#FDE68A,#F59E0B 55%,#B45309)!important;box-shadow:0 0 12px rgba(245,158,11,.5)}
+.none{background:var(--line);color:var(--mu)}
+.search{width:100%;margin:14px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip,.chips select{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:13px;background:var(--card);color:#D6CCC0;min-height:36px;appearance:none;-webkit-appearance:none}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
+.chips select.on{border-color:var(--ac);color:#fff}
+.card{background:var(--card);border-radius:14px;padding:8px;margin-bottom:8px;display:flex;align-items:center;gap:11px;border:1px solid var(--line);width:100%;text-align:left}
+.th{width:56px;height:56px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:28px;flex:none;background:radial-gradient(circle at 38% 32%,#F59E0B,#9A3412 58%,#2A1404);overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover}
+.th.dash{background:transparent;border:1.5px dashed #4a3d33}
+.card .body{flex:1}
+.t{font-weight:700;font-size:15.5px}
+.m{color:var(--mu);font-size:12.5px;margin-top:2px}
+.m b{color:var(--ac2);font-weight:600}
+.empty{text-align:center;color:var(--mu);padding:40px 20px;border:1px dashed var(--line);border-radius:14px;margin-top:10px}
+.empty .e{font-size:40px;margin-bottom:8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#18130F;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mu);min-width:64px;min-height:44px;justify-content:center}
+nav button i{font-style:normal;font-size:19px;line-height:1.2}
+nav button.on{color:var(--ac);font-weight:700}
+.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;font-weight:800;border-radius:26px;padding:14px 20px;font-size:15px;box-shadow:0 6px 18px rgba(255,90,31,.5);z-index:4}
+.btn{display:block;width:100%;background:linear-gradient(135deg,var(--ac2),var(--ac));color:#fff;text-align:center;font-weight:800;border-radius:12px;padding:14px;font-size:16px;margin-top:14px}
+.btn:disabled{opacity:.5}
+.btn2{display:block;width:100%;border:1px solid var(--line);background:var(--card);text-align:center;border-radius:12px;padding:12px;font-size:14.5px;margin-top:8px;font-weight:600}
+.btn2.dash{border-style:dashed;color:var(--mu);background:transparent}
+.danger{color:var(--bad)}
+.pill{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;letter-spacing:.3px}
+.get{background:rgba(34,197,94,.16);color:var(--ok)}.skip{background:rgba(239,68,68,.16);color:var(--bad)}
+.hero{height:230px;position:relative;display:flex;align-items:flex-end;padding:14px;justify-content:space-between;gap:10px;margin:calc(-14px - env(safe-area-inset-top)) -14px 0;padding-top:env(safe-area-inset-top);background:radial-gradient(circle at 40% 30%,#FBBF24,#C2410C 55%,#431407);overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .emo{position:absolute;font-size:110px;right:24px;top:22px}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(20,17,15,0) 35%,rgba(20,17,15,.96))}
+.hero>div{position:relative;z-index:1}
+.hero h1{font-size:26px}
+.hero .sub{color:#E7DCCF}
+.hero .badge{height:50px;min-width:66px;font-size:34px}
+.back{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:2;background:rgba(0,0,0,.5);border-radius:20px;padding:8px 14px;font-weight:600;font-size:14px}
+.row2{display:flex;gap:8px;margin-top:12px}
+.row2>*{flex:1;margin-top:0}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);margin:18px 0 4px;font-weight:700}
+.dish{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);gap:8px}
+.dish .s{font-size:21px;margin-right:6px}
+.vis{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px;display:flex;gap:10px;align-items:center;width:100%;text-align:left}
+.vis .th{width:46px;height:46px;font-size:22px}
+.vis .h{display:flex;justify-content:space-between;font-weight:700;font-size:14px;gap:8px}
+.vis .s{font-size:22px}
+.vis p{color:var(--mu);font-size:13px;margin-top:2px}
+.rank{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.rank .n{font-family:"Barlow Condensed";font-weight:800;font-size:30px;width:24px;color:var(--mu);text-align:center}
+.rank .n.one{color:#FBBF24}
+.rank .th{width:46px;height:46px;font-size:22px}
+.rank .badge{height:34px;min-width:44px;font-size:21px}
+.note{font-size:14px;color:#FFD9C2;background:rgba(255,90,31,.12);border:1px solid rgba(255,90,31,.4);border-radius:12px;padding:11px 13px;margin:14px 0;line-height:1.45}
+.set{background:var(--card);border:1px solid var(--line);border-radius:13px;margin-top:12px}
+.set>*{padding:13px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;width:100%;text-align:left;font-size:15px}
+.set>*:last-child{border:0}
+.mu{color:var(--mu)}
+/* sheet */
+#sheet{position:fixed;inset:0;z-index:10;display:none;background:rgba(0,0,0,.6)}
+#sheet.open{display:block}
+#sheet .pane{position:absolute;inset:auto 0 0 0;max-height:94vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:16px 16px calc(24px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.shead h2{font-size:22px;font-weight:800;letter-spacing:-.4px}
+.x{font-size:15px;color:var(--mu);padding:8px;min-height:44px}
+label,.lbl{display:block;font-size:11.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.7px;margin:13px 0 5px;font-weight:600}
+.fld{width:100%;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:16px}
+textarea.fld{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.two label{margin-top:13px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{flex:1;text-align:center;padding:9px;font-size:14px;border-radius:8px;color:var(--mu);min-height:40px}
+.seg button.on{background:var(--ac);color:#fff;font-weight:800}
+.big{font-size:84px;text-align:center;margin-top:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:6px;background:linear-gradient(90deg,#EF4444,#F97316 30%,#F59E0B 45%,#EAB308 55%,#84CC16 68%,#22C55E 80%,#10B981 92%,#FBBF24);margin:12px 0 4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);padding:0 6px}
+.drow{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:8px;margin-bottom:8px}
+.drow .top{display:flex;gap:6px}
+.drow .top input:first-child{flex:1}
+.drow .sc{width:74px;text-align:center}
+.drow .acts{display:flex;gap:6px;margin-top:6px}
+.drow .acts button{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px;font-size:12.5px;font-weight:700;color:var(--mu);min-height:38px}
+.drow .acts button.g{background:rgba(34,197,94,.18);color:var(--ok);border-color:transparent}
+.drow .acts button.k{background:rgba(239,68,68,.18);color:var(--bad);border-color:transparent}
+.ph{display:flex;gap:10px;align-items:center}
+.ph img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+.ok{color:var(--ok);font-size:13px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:#2a221c;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;display:none;max-width:90vw}
+.banner{background:#2a1a12;border:1px solid #5a3420;color:#FFD9C2;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:10px}
+.sample{font-size:12px;color:var(--mu)}
+.nact{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.nact>*{border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:700;background:var(--line);color:#D6CCC0;text-decoration:none;min-height:36px}
+.nact .go{background:var(--ac);color:#fff}
+@media(prefers-reduced-motion:no-preference){#sheet .pane{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
+</style>
+</head>
+<body>
+<main id="main"><h1>All Out <span>Bites</span></h1><p class="sub">Loading your spots…</p></main>
+<button class="fab" id="fab" data-act="log">＋ Log meal</button>
+<nav id="nav">
+<button data-go="spots" class="on"><i>🍽</i>Spots</button>
+<button data-go="rank"><i>🏆</i>Rankings</button>
+<button data-go="want"><i>☆</i>Want to try</button>
+<button data-go="more"><i>⚙</i>More</button>
+</nav>
+<div id="sheet"><div class="pane" id="pane"></div></div>
+<div id="toast"></div>
+<datalist id="dl-city"></datalist><datalist id="dl-cuisine"></datalist><datalist id="dl-type"></datalist><datalist id="dl-place"></datalist>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pdate=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y?new Date(y,m-1,d):new Date(0)};
+const fdate=s=>pdate(s).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const daysAgo=s=>Math.floor((Date.now()-pdate(s))/864e5);
+const fmt=v=>v==null||isNaN(v)?'–':(Math.round(v*10)/10).toFixed(1);
+const money=v=>v?'$'+Number(v).toFixed(2):'';
+const price=n=>n?'$'.repeat(n):'';
+const urls={};
+const blob=id=>id&&urls[id]||'';
+const cap=t=>String(t||'').replace(/\b\w/g,c=>c.toUpperCase());
+const LS={get:(k,d)=>{try{const v=localStorage.getItem('aob.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set:(k,v)=>{try{localStorage.setItem('aob.'+k,JSON.stringify(v))}catch{}}};
+const miles=(a,b)=>{if(!a||b?.lat==null||b?.lon==null)return null;const r=x=>x*Math.PI/180,R=3958.8,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const fmi=m=>m==null?'':(m<10?m.toFixed(1):Math.round(m))+' mi';
+function getLoc(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('no geolocation'));navigator.geolocation.getCurrentPosition(p=>{S.loc={lat:p.coords.latitude,lon:p.coords.longitude};res(S.loc)},rej,{enableHighAccuracy:true,timeout:12000,maximumAge:120000})})}
+
+const EMO=[['pizza','🍕'],['burger','🍔'],['taco','🌮'],['burrito','🌯'],['sushi','🍣'],['ramen','🍜'],['pho','🍜'],['noodle','🍜'],['curry','🍛'],['bbq','🍖'],['brisket','🍖'],['rib','🍖'],['wing','🍗'],['chicken','🍗'],['fish','🐟'],['seafood','🦐'],['shrimp','🦐'],['pasta','🍝'],['steak','🥩'],['salad','🥗'],['sandwich','🥪'],['sub','🥪'],['breakfast','🥞'],['brunch','🥞'],['pancake','🥞'],['coffee','☕'],['dessert','🍰'],['ice cream','🍦'],['donut','🍩'],['bakery','🥐'],['hot dog','🌭'],['dumpling','🥟'],['bar','🍺'],['beer','🍺']];
+const emo=p=>{const k=((p?.type||'')+' '+(p?.cuisine||'')).toLowerCase();for(const [w,e] of EMO)if(k.includes(w))return e;return '🍽'};
+const colr=v=>{if(v==null||isNaN(v))return null;if(v>=9.5)return 'gold';if(v>=9)return '#10B981';if(v>=8)return '#22C55E';if(v>=7)return '#84CC16';if(v>=6)return '#EAB308';if(v>=5)return '#F59E0B';if(v>=4)return '#F97316';return '#EF4444'};
+const badge=(v,cls='')=>{const c=colr(v);return `<div class="badge s ${cls} ${c==='gold'?'gold':c?'':'none'}" ${c&&c!=='gold'?`style="background:${c}"`:''}>${fmt(v)}</div>`};
+const tcol=v=>{const c=colr(v);return c==='gold'?'#FBBF24':c||'var(--mu)'};
+
+const S={places:{},visits:{},wants:{},meta:{},view:'spots',place:null,q:'',sort:LS.get('sort','score'),loc:null,near:null,nearQ:'',cuisine:'',type:'',city:'',top:false,rType:'',rCity:'',loaded:false,err:''};
+let db=null,col=null,assets=null,downloads=null,uid=null,draft=null,sheetKind=null;
+
+const visitsOf=id=>Object.values(S.visits).filter(v=>v.placeId===id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.ts||0)-(a.ts||0));
+const stat=id=>{const vs=visitsOf(id);const sc=vs.filter(v=>v.score!=null);const avg=sc.length?sc.reduce((a,v)=>a+Number(v.score),0)/sc.length:null;const photo=vs.find(v=>urls[v.photo])?.photo;const best=[...vs].filter(v=>urls[v.photo]).sort((a,b)=>b.score-a.score)[0]?.photo;return{vs,avg,photo,best,last:vs[0]?.date,n:vs.length,spend:vs.reduce((a,v)=>a+(Number(v.bill)||0),0)}};
+const thumb=(p,st,cls='')=>{const ph=st?.photo;return `<div class="th ${cls}">${ph?`<img src="${blob(ph)}" alt="" loading="lazy">`:emo(p)}</div>`};
+const uniq=k=>[...new Set([...Object.values(S.places),...Object.values(S.wants)].map(p=>(p[k]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)};
+
+function dishes(id){
+  const m={};
+  for(const v of visitsOf(id).slice().reverse())for(const d of v.dishes||[]){const n=(d.n||'').trim();if(!n)continue;const k=n.toLowerCase();const e=m[k]||(m[k]={n,sum:0,c:0,cnt:0,g:null});if(d.s!=null&&d.s!=='')e.sum+=Number(d.s),e.c++;e.cnt++;if(d.g!=null)e.g=d.g;e.n=n}
+  const all=Object.values(m).map(e=>({...e,avg:e.c?e.sum/e.c:null}));
+  const isGet=e=>e.g===true||(e.g==null&&e.avg!=null&&e.avg>=7);
+  return{get:all.filter(isGet).sort((a,b)=>(b.avg??0)-(a.avg??0)),skip:all.filter(e=>!isGet(e)).sort((a,b)=>(a.avg??0)-(b.avg??0))};
+}
+
+/* ---------- views ---------- */
+function vSpots(){
+  const sel=(id,label,opts,val)=>`<select id="${id}" class="${val?'on':''}" aria-label="${label}"><option value="">${label}</option>${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  return `<h1>All Out <span>Bites</span></h1><p class="sub" id="cnt"></p>
+  <input id="q" class="search" type="search" placeholder="🔍 Search your spots or find new ones" value="${esc(S.q)}" autocomplete="off">
+  <div class="chips" id="filters">
+   <button class="chip ${S.sort==='near'?'on':''}" data-sort="near">📍 Near me</button>
+   <button class="chip ${S.sort==='score'?'on':''}" data-sort="score">Top score</button>
+   <button class="chip ${S.sort==='recent'?'on':''}" data-sort="recent">Recent</button>
+   <button class="chip ${S.sort==='name'?'on':''}" data-sort="name">A–Z</button>
+   <button class="chip ${S.top?'on':''}" data-act="top">7+ only</button>
+   ${sel('f-city','City',uniq('city'),S.city)}${sel('f-cuisine','Cuisine',uniq('cuisine'),S.cuisine)}${sel('f-type','Food type',uniq('type'),S.type)}
+  </div><div id="list"></div><div id="nearbox"></div>`;
+}
+function listSpots(){
+  const q=S.q.trim().toLowerCase();
+  let ps=Object.values(S.places).map(p=>({p,st:stat(p.id)}));
+  const total=ps.length,nv=Object.keys(S.visits).length;
+  ps=ps.filter(({p,st})=>(!S.city||p.city===S.city)&&(!S.cuisine||p.cuisine===S.cuisine)&&(!S.type||p.type===S.type)&&(!S.top||(st.avg??0)>=7)&&(!q||[p.name,p.city,p.cuisine,p.type,...st.vs.flatMap(v=>[v.notes,...(v.dishes||[]).map(d=>d.n)])].join(' ').toLowerCase().includes(q)));
+  ps.forEach(x=>x.mi=miles(S.loc,x.p));
+  ps.sort(S.sort==='near'?(a,b)=>(a.mi??1e9)-(b.mi??1e9)||(b.st.avg??-1)-(a.st.avg??-1):S.sort==='name'?(a,b)=>a.p.name.localeCompare(b.p.name):S.sort==='recent'?(a,b)=>(b.st.last||'').localeCompare(a.st.last||''):(a,b)=>(b.st.avg??-1)-(a.st.avg??-1));
+  const c=$('#cnt');if(c)c.textContent=total?`${total} place${total>1?'s':''} · ${nv} visit${nv!==1?'s':''}`:'Your restaurant scorecard';
+  const findBtn=q?`<button class="btn2" data-act="findnear">🔎 Find “${esc(S.q.trim())}” near me</button>`:'';
+  if(!total)return (S.loaded?`<div class="empty"><div class="e">🍕</div><b>No spots yet.</b><br>Search above to find a restaurant, or tap <b>＋ Log meal</b>.</div>`:'')+findBtn;
+  if(!ps.length)return (q?`<p class="sub" style="margin:6px 0 4px">None of your spots match “${esc(S.q.trim())}”.</p>`:`<div class="empty">Nothing matches those filters.</div>`)+findBtn;
+  return (S.sort==='near'&&!S.loc?`<p class="sub" style="margin-bottom:8px">Waiting for your location…</p>`:'')+(q?`<h3 style="margin-top:4px">Your spots</h3>`:'')+ps.map(({p,st,mi})=>`<button class="card" data-place="${esc(p.id)}">${thumb(p,st)}<div class="body"><div class="t">${esc(p.name)}</div><div class="m">${mi!=null?`<b>${fmi(mi)}</b> · `:''}${[p.city,p.cuisine,p.type,price(p.price)].filter(Boolean).map(esc).join(' · ')}</div><div class="m">${st.n} visit${st.n!==1?'s':''}${st.last?' · last '+esc(fdate(st.last)):''}</div></div>${badge(st.avg)}</button>`).join('')+findBtn;
+}
+function drawNear(){
+  const box=$('#nearbox');if(!box)return;
+  if(!S.near||!S.q.trim()){box.innerHTML='';return}
+  const known=n=>Object.values(S.places).find(p=>p.name.trim().toLowerCase()===String(n).trim().toLowerCase());
+  box.innerHTML=`<h3>Nearby: “${esc(S.nearQ)}” <span style="text-transform:none;letter-spacing:0;font-weight:500">· ${S.nearSrc}</span></h3>`+(S.near.length?S.near.map((r,i)=>{const k=known(r.name);return `<div class="card">${thumb(r,k?stat(k.id):null,k?'':'dash')}<div class="body"><div class="t">${esc(r.name)}</div><div class="m"><b>${fmi(r.mi)}</b>${[r.cuisine,r.addr,r.city].filter(Boolean).map(x=>' · '+esc(x)).join('')}</div>
+   <div class="nact">${k?`<button class="go" data-place="${esc(k.id)}">✓ Logged · ${fmt(stat(k.id).avg)}</button>`:`<button class="go" data-nlog="${i}">＋ Log it</button><button data-nwant="${i}">☆ Want to try</button>`}<a href="${esc(r.maps)}" target="_blank" rel="noopener">📍 Maps</a></div></div></div>`}).join(''):'<p class="sub">No restaurants found within about 15 miles. Try a broader word, like “pizza” or “thai”.</p>');
+}
+const FOOD=EMO.map(e=>e[0]);
+const guessType=(q,cu)=>{const k=(q+' '+cu).toLowerCase();const f=FOOD.find(w=>k.includes(w));return f?cap(f==='taco'?'tacos':f==='burger'?'burgers':f==='wing'?'wings':f):''};
+async function osmSearch(q,loc){
+  const rx=q.replace(/[^\p{L}\p{N} '&-]/gu,'').trim()||'restaurant';
+  const A='["amenity"~"^(restaurant|fast_food|cafe|bar|pub|ice_cream|food_court|biergarten)$"]',ar=`(around:24000,${loc.lat},${loc.lon})`;
+  const ql=`[out:json][timeout:20];(nwr${A}["name"~"${rx}",i]${ar};nwr${A}["cuisine"~"${rx}",i]${ar};);out center tags 80;`;
+  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(ql)});
+  if(!r.ok)throw new Error('OpenStreetMap is busy ('+r.status+'). Try again in a minute.');
+  const j=await r.json(),seen=new Set();
+  return (j.elements||[]).map(e=>{const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon,cu=(t.cuisine||'').split(/[;,]/)[0].replace(/_/g,' ');
+    return{name:t.name,city:t['addr:city']||'',addr:[t['addr:housenumber'],t['addr:street']].filter(Boolean).join(' '),cuisine:cap(cu),type:guessType(q,cu),price:0,lat:la,lon:lo,maps:`https://maps.apple.com/?q=${encodeURIComponent(t.name||'')}&ll=${la},${lo}`}})
+   .filter(x=>x.name&&x.lat!=null).map(x=>({...x,mi:miles(loc,x)})).sort((a,b)=>a.mi-b.mi).filter(x=>{const k=x.name.toLowerCase()+Math.round(x.mi*4);if(seen.has(k))return false;seen.add(k);return true}).slice(0,25);
+}
+async function gSearch(q,loc,key){
+  const r=await fetch('https://places.googleapis.com/v1/places:searchText',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':key,'X-Goog-FieldMask':'places.displayName,places.formattedAddress,places.location,places.googleMapsUri,places.primaryTypeDisplayName,places.priceLevel,places.addressComponents'},
+    body:JSON.stringify({textQuery:q,includedType:'restaurant',strictTypeFiltering:false,locationBias:{circle:{center:{latitude:loc.lat,longitude:loc.lon},radius:25000}},pageSize:20})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('Google: '+(j.error?.message||r.status));
+  const PL={PRICE_LEVEL_INEXPENSIVE:1,PRICE_LEVEL_MODERATE:2,PRICE_LEVEL_EXPENSIVE:3,PRICE_LEVEL_VERY_EXPENSIVE:4};
+  return (j.places||[]).map(p=>{const cu=(p.primaryTypeDisplayName?.text||'').replace(/\s*restaurant$/i,'');
+    return{name:p.displayName?.text,city:(p.addressComponents||[]).find(c=>c.types?.includes('locality'))?.longText||'',addr:(p.formattedAddress||'').split(',')[0],cuisine:/^(restaurant|bar|cafe)$/i.test(cu)?'':cu,type:guessType(q,cu),price:PL[p.priceLevel]||0,lat:p.location?.latitude,lon:p.location?.longitude,maps:p.googleMapsUri||''}})
+   .filter(x=>x.name).map(x=>({...x,mi:miles(loc,x)})).sort((a,b)=>(a.mi??1e9)-(b.mi??1e9));
+}
+async function findNear(){
+  const q=S.q.trim();if(!q)return;const box=$('#nearbox');
+  box.innerHTML='<p class="sub" style="margin-top:12px">📍 Getting your location…</p>';
+  let loc;try{loc=await getLoc()}catch(e){box.innerHTML='<div class="banner" style="margin-top:12px">Location is blocked. On iPhone: Settings → Privacy &amp; Security → Location Services → Safari Websites → While Using. Then try again.</div>';return}
+  box.innerHTML='<p class="sub" style="margin-top:12px">🔎 Searching near you…</p>';
+  const key=LS.get('gkey','');
+  try{S.near=key?await gSearch(q,loc,key):await osmSearch(q,loc);S.nearQ=q;S.nearSrc=key?'Google':'OpenStreetMap';drawNear();$('#list').innerHTML=listSpots();box.scrollIntoView({behavior:'smooth',block:'start'})}
+  catch(e){box.innerHTML=`<div class="banner" style="margin-top:12px">Search failed: ${esc(e.message||e)}</div>`}
+}
+function vRank(){
+  const types=uniq('type').filter(t=>Object.values(S.places).some(p=>p.type===t));
+  if(!S.rType||!types.includes(S.rType))S.rType=types[0]||'';
+  const cities=uniq('city').filter(c=>Object.values(S.places).some(p=>p.city===c&&p.type===S.rType));
+  if(S.rCity&&!cities.includes(S.rCity))S.rCity='';
+  const ps=Object.values(S.places).filter(p=>p.type===S.rType&&(!S.rCity||p.city===S.rCity)).map(p=>({p,st:stat(p.id)})).filter(x=>x.st.avg!=null).sort((a,b)=>b.st.avg-a.st.avg);
+  const stale=Object.values(S.places).map(p=>({p,st:stat(p.id)})).filter(x=>(x.st.avg??0)>=8&&x.st.last&&daysAgo(x.st.last)>=180).sort((a,b)=>b.st.avg-a.st.avg).slice(0,3);
+  return `<h1>Rankings</h1><p class="sub">Your best, by food type and city</p>
+  ${stale.map(({p,st})=>`<button class="note" style="display:block;width:100%;text-align:left" data-place="${esc(p.id)}">🔥 <b>Been a while:</b> ${esc(p.name)} (${fmt(st.avg)}). Last visit ${Math.round(daysAgo(st.last)/30)} months ago.</button>`).join('')}
+  ${types.length?`<div class="chips" style="margin-top:14px">${types.map(t=>`<button class="chip ${t===S.rType?'on':''}" data-rtype="${esc(t)}">${emo({type:t})} ${esc(t)}</button>`).join('')}
+  ${cities.length>1?`<select id="r-city" class="${S.rCity?'on':''}" aria-label="City"><option value="">All cities</option>${cities.map(c=>`<option ${c===S.rCity?'selected':''}>${esc(c)}</option>`).join('')}</select>`:''}</div>
+  ${ps.map(({p,st},i)=>`<button class="rank" data-place="${esc(p.id)}"><div class="n ${i===0?'one':''}">${i+1}</div>${thumb(p,st)}<div style="flex:1"><div class="t">${esc(p.name)}</div><div class="m">${st.n} visit${st.n!==1?'s':''}${p.city?' · '+esc(p.city):''}${dishes(p.id).get[0]?' · '+esc(dishes(p.id).get[0].n):''}</div></div>${badge(st.avg)}</button>`).join('')}`
+  :`<div class="empty"><div class="e">🏆</div>Rankings fill in once you log places with a food type.</div>`}`;
+}
+function vWant(){
+  const ws=Object.values(S.wants).sort((a,b)=>(b.ts||0)-(a.ts||0));
+  return `<h1>Want to try</h1><p class="sub">${ws.length} place${ws.length!==1?'s':''}</p><div style="height:12px"></div>
+  ${ws.length?ws.map(w=>`<div class="card">${thumb(w,null,'dash')}<div class="body"><div class="t">${esc(w.name)}</div><div class="m">${[w.city,w.cuisine,w.type].filter(Boolean).map(esc).join(' · ')}</div>${w.from?`<div class="m" style="color:#FFB48A">${esc(w.from)}</div>`:''}
+   <div class="row2" style="margin-top:8px"><button class="pill" style="background:var(--ac);color:#fff;padding:8px 10px;font-size:12.5px" data-went="${esc(w.id)}">✓ Went here</button><a class="pill" style="background:var(--line);color:#D6CCC0;padding:8px 10px;font-size:12.5px;text-align:center;text-decoration:none" href="${esc(mapUrl(w))}" target="_blank" rel="noopener">📍 Maps</a><button class="pill" style="background:var(--line);color:#D6CCC0;padding:8px 10px;font-size:12.5px" data-wedit="${esc(w.id)}">✎ Edit</button></div></div></div>`).join('')
+  :`<div class="empty"><div class="e">☆</div>Save places people tell you about.<br>Tap <b>＋ Add</b>.</div>`}`;
+}
+function vMore(){
+  const n=[Object.keys(S.places).length,Object.keys(S.visits).length,Object.keys(S.wants).length];
+  const photos=Object.values(S.visits).filter(v=>v.photo).length;
+  const spend=Object.values(S.visits).reduce((a,v)=>a+(Number(v.bill)||0),0);
+  const last=LS.get('lastExport','');
+  return `<h1>More</h1><p class="sub">Your data is saved on this phone${S.persisted?' (protected storage)':''}</p>
+  ${last&&daysAgo(last)<14?'':`<div class="note">${last?`Last backup file: <b>${daysAgo(last)} days ago</b>.`:'No backup file yet.'} iPhone can clear website data, so export after big logging sessions and save the file to iCloud Drive.</div>`}
+  <div class="set"><button data-act="export"><span>⬇ Export backup file</span><span class="mu">JSON ›</span></button><button data-act="import"><span>⬆ Restore from file</span><span class="mu">›</span></button></div>
+  <input type="file" id="imp" accept="application/json,.json" hidden>
+  <div class="set"><div><span>Places</span><b>${n[0]}</b></div><div><span>Visits</span><b>${n[1]}</b></div><div><span>Want to try</span><b>${n[2]}</b></div><div><span>Photos</span><b>${photos}</b></div><div><span>Total logged spend</span><b>${spend?'$'+spend.toFixed(2):'–'}</b></div></div>
+  <h3>Nearby search</h3><p class="sample">Free OpenStreetMap search is used by default. For better results add a Google Places API key (stays on this phone).</p>
+  <input id="gkey" class="fld" style="margin-top:6px" placeholder="Google Places API key (optional)" value="${esc(LS.get('gkey',''))}" autocomplete="off" spellcheck="false">
+  <h3>Install</h3><p class="sample">In Safari tap Share → Add to Home Screen. It opens full screen and works offline.</p>
+  <h3>Score scale</h3><div class="chips">${[[3,'1–3.9'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8'],[9,'9'],[9.6,'9.5+']].map(([v,l])=>`<span class="badge s ${colr(v)==='gold'?'gold':''}" style="${colr(v)!=='gold'?'background:'+colr(v):''};font-size:19px;height:34px">${l}</span>`).join('')}</div>`;
+}
+function vPlace(){
+  const p=S.places[S.place];if(!p){if(S.place&&S.place===S.pend)return '<p class="sub" style="padding-top:20px">Saving…</p>';S.view=S.prev||'spots';return S.view==='rank'?vRank():S.view==='want'?vWant():vSpots()}
+  const st=stat(p.id),ds=dishes(p.id);
+  const dl=(arr,g)=>arr.map(e=>`<div class="dish"><span>${esc(e.n)}</span><span style="white-space:nowrap"><span class="s" style="color:${tcol(e.avg)}">${fmt(e.avg)}</span><span class="pill ${g?'get':'skip'}">×${e.cnt}</span></span></div>`).join('');
+  return `<div class="hero">${st.best?`<img src="${blob(st.best)}" alt="">`:`<span class="emo">${emo(p)}</span>`}<button class="back" data-go="${S.prev||'spots'}">‹ Back</button>
+  <div><h1>${esc(p.name)}</h1><p class="sub">${[p.cuisine,p.type,price(p.price),p.city,fmi(miles(S.loc,p))].filter(Boolean).map(esc).join(' · ')}</p></div><div>${badge(st.avg)}</div></div>
+  <div class="row2"><a class="btn2" href="${esc(mapUrl(p))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">📍 Open in Maps</a><button class="btn2" data-act="editplace">✎ Edit</button></div>
+  <button class="btn" data-act="logthis">＋ Log a visit here</button>
+  ${ds.get.length?`<h3>Order this</h3>${dl(ds.get,1)}`:''}${ds.skip.length?`<h3>Skip</h3>${dl(ds.skip,0)}`:''}
+  <h3>Visits · ${st.n}${st.spend?' · $'+st.spend.toFixed(2)+' spent':''}</h3>
+  ${st.vs.map(v=>`<button class="vis" data-visit="${esc(v.id)}">${v.photo?`<div class="th"><img src="${blob(v.photo)}" alt="" loading="lazy"></div>`:`<div class="th">${emo(p)}</div>`}<div style="flex:1"><div class="h"><span>${esc(fdate(v.date))}${v.bill?' · '+esc(money(v.bill)):''}</span><span class="s" style="color:${tcol(v.score)}">${fmt(v.score)}</span></div>${v.notes?`<p>${esc(v.notes)}</p>`:''}${(v.dishes||[]).length?`<p>${v.dishes.map(d=>esc(d.n)).join(', ')}</p>`:''}</div></button>`).join('')||'<p class="mu">No visits yet.</p>'}`;
+}
+const mapUrl=p=>p.maps&&/^https:\/\//.test(p.maps)?p.maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([p.name,p.city].filter(Boolean).join(' '));
+
+function render(){
+  const v=S.view;
+  const html=v==='rank'?vRank():v==='want'?vWant():v==='more'?vMore():v==='place'?vPlace():vSpots();
+  $('#main').innerHTML=(S.err?`<div class="banner">${esc(S.err)}</div>`:'')+html;
+  if(S.view==='spots'){$('#list').innerHTML=listSpots();drawNear()}
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===(v==='place'?S.prev:v)));
+  const f=$('#fab');f.style.display=v==='more'||v==='place'?'none':'';f.textContent=v==='want'?'＋ Add':'＋ Log meal';f.dataset.act=v==='want'?'addwant':'log';
+  fillLists();
+}
+function refresh(){ // data changed
+  if(sheetKind==null&&!(S.view==='spots'&&document.activeElement?.id==='q'))return render();
+  if(S.view==='spots')$('#list').innerHTML=listSpots(); else render();
+  fillLists();
+}
+function fillLists(){
+  for(const k of['city','cuisine','type'])$('#dl-'+k).innerHTML=uniq(k).map(o=>`<option value="${esc(o)}">`).join('');
+  $('#dl-place').innerHTML=Object.values(S.places).map(p=>`<option value="${esc(p.name)}">`).join('');
+}
+
+/* ---------- sheets ---------- */
+function openSheet(kind,html){sheetKind=kind;$('#pane').innerHTML=html;$('#sheet').classList.add('open');snap()}
+function closeSheet(){sheetKind=null;draft=null;$('#sheet').classList.remove('open');$('#pane').innerHTML='';snap();render()}
+function ask(msg,yes,label='Delete'){
+  const prevKind=sheetKind;
+  openSheet('ask',`<div class="shead"><h2>Are you sure?</h2></div><p style="margin:8px 0 4px">${esc(msg)}</p><button class="btn" id="ask-y" style="background:#B91C1C">${esc(label)}</button><button class="btn2" id="ask-n">Cancel</button>`);
+  $('#ask-y').onclick=async()=>{await yes()};
+  $('#ask-n').onclick=()=>{if(prevKind==='log'&&draft)openLog(draft);else if(prevKind==='place')openPlaceEdit();else if(prevKind==='want'&&draft?.id)openWant(S.wants[draft.id]);else closeSheet()};
+}
+
+function newDraft(o={}){return{placeId:null,np:{name:'',city:'',cuisine:'',type:'',price:0,maps:'',lat:null,lon:null},score:7,dishes:[],bill:'',date:today(),notes:'',photo:null,visitId:null,wantId:null,...o}}
+function placeFields(np,pre){
+  return `<div class="two"><div><label for="${pre}city">City</label><input id="${pre}city" class="fld" list="dl-city" value="${esc(np.city)}" autocomplete="off"></div><div><label for="${pre}price">Price</label><div class="seg" id="${pre}price">${[1,2,3,4].map(n=>`<button type="button" data-price="${n}" class="${np.price===n?'on':''}">${'$'.repeat(n)}</button>`).join('')}</div></div></div>
+  <div class="two"><div><label for="${pre}cuisine">Cuisine</label><input id="${pre}cuisine" class="fld" list="dl-cuisine" placeholder="Mexican" value="${esc(np.cuisine)}" autocomplete="off"></div><div><label for="${pre}type">Food type</label><input id="${pre}type" class="fld" list="dl-type" placeholder="Tacos" value="${esc(np.type)}" autocomplete="off"></div></div>
+  <label for="${pre}maps">Maps link (optional)</label><input id="${pre}maps" class="fld" type="url" inputmode="url" placeholder="Paste a Google or Apple Maps link" value="${esc(np.maps)}" autocomplete="off">
+  <p class="sample" style="margin-top:4px">Leave blank and Maps searches by name + city.</p>
+  <button type="button" class="btn2" id="${pre}gps">📍 ${np.lat!=null?'Location saved ✓ · tap to update':'Use where I am now'}</button>
+  <p class="sample" style="margin-top:4px">Saving the location is what puts this place in “Near me”.</p>`;
+}
+function openLog(d){
+  draft=d;
+  const fixed=draft.placeId&&S.places[draft.placeId];
+  openSheet('log',`<div class="shead"><h2>${draft.visitId?'Edit visit':'Log a meal'}</h2><button class="x" data-act="close">Cancel</button></div>
+  ${fixed?`<div class="fld" style="margin-top:8px">${emo(fixed)} <b>${esc(fixed.name)}</b> <span class="ok" style="float:right">✓ been here ${stat(fixed.id).n}×</span></div>`
+  :`<label for="l-place">Place</label><input id="l-place" class="fld" list="dl-place" placeholder="Restaurant name" value="${esc(draft.np.name)}" autocomplete="off"><div id="l-known" class="ok" style="margin-top:5px"></div><div id="l-new">${placeFields(draft.np,'l-')}</div>`}
+  <label>Visit score</label><div class="big s" id="l-big"></div>
+  <input type="range" id="l-score" min="1" max="10" step="0.1" value="${draft.score}" aria-label="Visit score">
+  <div class="ticks">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<span>${n}</span>`).join('')}</div>
+  <label>Dishes (optional)</label><div id="l-dishes"></div><button class="btn2 dash" data-act="adddish" type="button">＋ Add dish</button>
+  <div class="two"><div><label for="l-bill">Bill $</label><input id="l-bill" class="fld" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${esc(draft.bill)}"></div><div><label for="l-date">Date</label><input id="l-date" class="fld" type="date" value="${esc(draft.date)}"></div></div>
+  <label>Photo</label><div class="ph" id="l-ph"></div>
+  <label for="l-notes">Notes</label><textarea id="l-notes" class="fld" placeholder="What stood out?">${esc(draft.notes)}</textarea>
+  <button class="btn" id="l-save" data-act="savelog">${draft.visitId?'Save changes':'Save visit'}</button>
+  ${draft.visitId?'<button class="btn2 danger" data-act="delvisit">Delete visit</button>':''}`);
+  bindLog();
+}
+function bindLog(){
+  if(sheetKind!=='log'||!draft)return;
+  const big=$('#l-big'),r=$('#l-score');
+  const upd=()=>{big.textContent=fmt(draft.score);big.style.color=tcol(draft.score)};upd();
+  r.oninput=()=>{draft.score=Number(r.value);upd();snap()};
+  const pl=$('#l-place');
+  if(pl){const chk=()=>{draft.np.name=pl.value;const m=Object.values(S.places).find(p=>p.name.trim().toLowerCase()===pl.value.trim().toLowerCase());draft.match=m?.id||null;$('#l-known').textContent=m?`✓ Been here ${stat(m.id).n}× · avg ${fmt(stat(m.id).avg)}`:'';$('#l-new').style.display=m?'none':''};pl.oninput=()=>{chk();snap()};chk();bindPlace(draft.np,'l-')}
+  for(const [id,k] of[['l-bill','bill'],['l-date','date'],['l-notes','notes']])$('#'+id).oninput=e=>{draft[k]=e.target.value;snap()};
+  drawDishes();drawPhoto();
+}
+function bindPlace(np,pre){
+  const g=$('#'+pre+'gps');if(g)g.onclick=async()=>{g.textContent='📍 Getting location…';try{const l=await getLoc();np.lat=l.lat;np.lon=l.lon;g.textContent='📍 Location saved ✓ · tap to update'}catch{g.textContent='📍 Location blocked: allow it in Settings';toast('Location is blocked for this site')}};
+  for(const k of['city','cuisine','type','maps']){const e=$('#'+pre+k);if(e)e.oninput=ev=>{np[k]=ev.target.value;snap()}}
+  $('#'+pre+'price')?.addEventListener('click',e=>{const b=e.target.closest('[data-price]');if(!b)return;const n=Number(b.dataset.price);np.price=np.price===n?0:n;$('#'+pre+'price').querySelectorAll('button').forEach(x=>x.classList.toggle('on',Number(x.dataset.price)===np.price));snap()});
+}
+function drawDishes(){
+  const box=$('#l-dishes');if(!box)return;
+  box.innerHTML=draft.dishes.map((d,i)=>`<div class="drow"><div class="top"><input class="fld" data-di="${i}" data-df="n" placeholder="Dish" value="${esc(d.n)}"><input class="fld sc" data-di="${i}" data-df="s" type="number" inputmode="decimal" min="1" max="10" step="0.1" placeholder="1–10" value="${esc(d.s)}"></div>
+  <div class="acts"><button type="button" data-dg="${i}" data-v="1" class="${d.g===true?'g':''}">GET AGAIN</button><button type="button" data-dg="${i}" data-v="0" class="${d.g===false?'k':''}">SKIP</button><button type="button" data-drm="${i}" style="flex:.5">✕</button></div></div>`).join('');
+  box.oninput=e=>{const t=e.target;if(t.dataset.di==null)return;const d=draft.dishes[t.dataset.di];d[t.dataset.df]=t.dataset.df==='s'?(t.value===''?'':Math.max(1,Math.min(10,Number(t.value)))):t.value;snap()};
+}
+function drawPhoto(){
+  const box=$('#l-ph');if(!box)return;
+  if(!assets){box.innerHTML='<span class="sample">Photos need edit access to this page.</span>';return}
+  box.innerHTML=`${draft.photo?`<img src="${blob(draft.photo)}" alt="">`:''}<label class="btn2" style="margin:0;flex:1;text-transform:none;letter-spacing:0;font-size:14.5px;color:var(--tx)">📷 ${draft.photo?'Replace photo':'Add photo'}<input type="file" id="l-file" accept="image/*" hidden></label>${draft.photo?'<button class="x" data-act="rmphoto" type="button">Remove</button>':''}`;
+  $('#l-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;box.querySelector('label').firstChild.textContent='⏳ Uploading… ';$('#l-save').disabled=true;
+    try{const b=await shrink(f);const r=await assets.upload(b);draft.photo=r.id;snap()}catch(err){toast('Photo upload failed: '+(err?.message||err))}
+    $('#l-save').disabled=false;drawPhoto()};
+}
+async function shrink(file){
+  try{const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('encode')),'image/jpeg',.82))}catch{return file}
+}
+async function saveLog(){
+  if(!col)return toast('Not connected to your saved data yet.');
+  const btn=$('#l-save');btn.disabled=true;
+  try{
+    let pid=draft.placeId||draft.match;
+    if(!pid){
+      const name=(draft.np.name||'').trim();if(!name){btn.disabled=false;return toast('Add the place name.')}
+      const ref=col.doc();pid=ref.id;
+      await ref.set({kind:'place',name,city:draft.np.city.trim(),cuisine:draft.np.cuisine.trim(),type:draft.np.type.trim(),price:draft.np.price||0,maps:draft.np.maps.trim(),lat:draft.np.lat??null,lon:draft.np.lon??null,ts:Date.now()});
+    }
+    const body={kind:'visit',placeId:pid,score:Math.round(draft.score*10)/10,date:draft.date||today(),bill:draft.bill===''?'':Number(draft.bill),notes:draft.notes.trim(),photo:draft.photo||null,
+      dishes:draft.dishes.filter(d=>(d.n||'').trim()).map(d=>({n:d.n.trim(),s:d.s===''||d.s==null?null:Number(d.s),g:d.g??null})),ts:draft.ts||Date.now()};
+    await (draft.visitId?col.doc(draft.visitId):col.doc()).set(body);
+    if(draft.wantId)await col.doc(draft.wantId).delete();
+    const was=!!draft.visitId;closeSheet();S.prev=S.view==='place'?S.prev:S.view;S.pend=pid;S.place=pid;S.view='place';render();scrollTo(0,0);toast(was?'Visit updated':'Saved: '+fmt(body.score));
+  }catch(e){btn.disabled=false;toast(e?.code==='quota_exceeded'?'Storage is full: '+e.message:'Save failed: '+(e?.message||e))}
+}
+function openPlaceEdit(){
+  const p=S.places[S.place];const np={name:p.name,city:p.city||'',cuisine:p.cuisine||'',type:p.type||'',price:p.price||0,maps:p.maps||'',lat:p.lat??null,lon:p.lon??null};draft={edit:np};
+  openSheet('place',`<div class="shead"><h2>Edit place</h2><button class="x" data-act="close">Cancel</button></div>
+  <label for="e-name">Name</label><input id="e-name" class="fld" value="${esc(np.name)}">${placeFields(np,'e-')}
+  <button class="btn" data-act="saveplace">Save</button><button class="btn2 danger" data-act="delplace">Delete place and its visits</button>`);
+  $('#e-name').oninput=e=>np.name=e.target.value;bindPlace(np,'e-');
+}
+function openWant(w){
+  const np={name:'',city:'',cuisine:'',type:'',price:0,maps:'',from:'',...(w||{})};draft={want:np,id:w?.id||null};const editing=!!w?.id;
+  openSheet('want',`<div class="shead"><h2>${editing?'Edit':'Add'} want to try</h2><button class="x" data-act="close">Cancel</button></div>
+  <label for="w-name">Name</label><input id="w-name" class="fld" value="${esc(np.name)}" placeholder="Restaurant name">${placeFields(np,'w-')}
+  <label for="w-from">Who said / what to order</label><input id="w-from" class="fld" value="${esc(np.from)}" placeholder='From Mike: "get the burnt ends"'>
+  <button class="btn" data-act="savewant">Save</button>${editing?'<button class="btn2 danger" data-act="delwant">Remove from list</button>':''}`);
+  $('#w-name').oninput=e=>{np.name=e.target.value;snap()};$('#w-from').oninput=e=>{np.from=e.target.value;snap()};bindPlace(np,'w-');
+}
+
+/* ---------- backup ---------- */
+const toData=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+const fromData=u=>{const [h,d]=u.split(',');const bin=atob(d);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg'})};
+async function doExport(){
+  toast('Preparing backup…');
+  const photos={};
+  for(const v of Object.values(S.visits))if(v.photo&&!photos[v.photo]){const b=await IDB.run('photos','readonly',st=>st.get(v.photo));if(b)photos[v.photo]=await toData(b)}
+  const data=JSON.stringify({app:'all-out-bites',version:2,exported:new Date().toISOString(),places:Object.values(S.places),visits:Object.values(S.visits),wants:Object.values(S.wants),photos});
+  const filename='all-out-bites-backup-'+today()+'.json';
+  const file=new File([data],filename,{type:'application/json'});
+  try{
+    if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'All Out Bites backup'})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+    LS.set('lastExport',today());toast('Backup ready: save it to Files / iCloud Drive');if(S.view==='more')render();
+  }catch(e){if(e?.name!=='AbortError')toast('Export failed: '+(e?.message||e))}
+}
+async function doImport(file){
+  let j;try{j=JSON.parse(await file.text())}catch{return toast('That file isn\'t a backup.')}
+  if(j.app!=='all-out-bites')return toast('That file isn\'t an All Out Bites backup.');
+  const items=[...(j.places||[]).map(x=>({...x,kind:'place'})),...(j.visits||[]).map(x=>({...x,kind:'visit'})),...(j.wants||[]).map(x=>({...x,kind:'want'}))].filter(x=>x.id);
+  const ph=Object.entries(j.photos||{});
+  ask(`Restore ${items.length} items${ph.length?' and '+ph.length+' photos':''} from this file? Items with the same id are overwritten; nothing else is deleted.`,async()=>{
+    closeSheet();
+    try{for(const [id,u] of ph){const b=fromData(u);await IDB.run('photos','readwrite',st=>st.put(b,id));urls[id]=URL.createObjectURL(b)}
+      await IDB.run('items','readwrite',st=>{items.forEach(x=>st.put(x))});await load();toast('Restored '+items.length+' items')}
+    catch(e){toast('Restore failed: '+(e?.message||e))}
+  },'Restore');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,[data-go],[data-place]');if(!t)return;
+  const d=t.dataset;
+  if(d.go){S.view=d.go;S.place=null;render();scrollTo(0,0);snap();return}
+  if(d.place){S.prev=S.view==='place'?S.prev:S.view;S.place=d.place;S.view='place';render();scrollTo(0,0);snap();return}
+  if(d.sort){S.sort=d.sort;LS.set('sort',S.sort);render();if(S.sort==='near')getLoc().then(render).catch(()=>{toast('Location is blocked. Allow it in Settings → Privacy → Location Services.');});return}
+  if(d.nlog){const r=S.near[d.nlog];if(r)openLog(newDraft({np:{name:r.name,city:r.city,cuisine:r.cuisine,type:r.type,price:r.price||0,maps:r.maps,lat:r.lat,lon:r.lon}}));return}
+  if(d.nwant){const r=S.near[d.nwant];if(r)openWant({name:r.name,city:r.city,cuisine:r.cuisine,type:r.type,price:r.price||0,maps:r.maps,lat:r.lat,lon:r.lon});return}
+  if(d.rtype){S.rType=d.rtype;S.rCity='';render();return}
+  if(d.visit){const v=S.visits[d.visit];if(v)openLog(newDraft({placeId:v.placeId,visitId:v.id,score:v.score??7,dishes:(v.dishes||[]).map(x=>({n:x.n,s:x.s??'',g:x.g})),bill:v.bill??'',date:v.date,notes:v.notes||'',photo:v.photo||null,ts:v.ts}));return}
+  if(d.went){const w=S.wants[d.went];if(w)openLog(newDraft({wantId:w.id,np:{name:w.name,city:w.city||'',cuisine:w.cuisine||'',type:w.type||'',price:w.price||0,maps:w.maps||'',lat:w.lat??null,lon:w.lon??null},notes:w.from?'Tip: '+w.from:''}));return}
+  if(d.wedit){openWant(S.wants[d.wedit]);return}
+  if(d.dg!=null){const x=draft.dishes[d.dg];const v=d.v==='1';x.g=x.g===v?null:v;drawDishes();snap();return}
+  if(d.drm!=null){draft.dishes.splice(Number(d.drm),1);drawDishes();snap();return}
+  switch(d.act){
+    case'log':openLog(newDraft());break;
+    case'logthis':openLog(newDraft({placeId:S.place}));break;
+    case'close':closeSheet();break;
+    case'top':S.top=!S.top;render();break;
+    case'adddish':draft.dishes.push({n:'',s:'',g:null});drawDishes();$('#l-dishes').lastElementChild?.querySelector('input')?.focus();snap();break;
+    case'rmphoto':draft.photo=null;drawPhoto();snap();break;
+    case'savelog':saveLog();break;
+    case'delvisit':{const id=draft.visitId;ask('Delete this visit?',async()=>{try{await col.doc(id).delete();closeSheet();toast('Visit deleted')}catch(e){toast('Delete failed')}});break}
+    case'editplace':openPlaceEdit();break;
+    case'saveplace':{const np=draft.edit;if(!np.name.trim())return toast('Name is required');try{await col.doc(S.place).set({...S.places[S.place],kind:'place',name:np.name.trim(),city:np.city.trim(),cuisine:np.cuisine.trim(),type:np.type.trim(),price:np.price||0,maps:np.maps.trim(),lat:np.lat??null,lon:np.lon??null});closeSheet();toast('Saved')}catch(e){toast('Save failed')}break}
+    case'delplace':{const id=S.place,vs=visitsOf(id);ask(`Delete ${S.places[id].name} and its ${vs.length} visit${vs.length!==1?'s':''}?`,async()=>{try{for(const v of vs)await col.doc(v.id).delete();await col.doc(id).delete();S.view=S.prev||'spots';closeSheet();toast('Deleted')}catch(e){toast('Delete failed')}});break}
+    case'addwant':openWant(null);break;
+    case'savewant':{const w=draft.want;if(!w.name.trim())return toast('Name is required');try{const ref=draft.id?col.doc(draft.id):col.doc();await ref.set({kind:'want',name:w.name.trim(),city:w.city.trim(),cuisine:w.cuisine.trim(),type:w.type.trim(),price:w.price||0,maps:w.maps.trim(),lat:w.lat??null,lon:w.lon??null,from:w.from.trim(),ts:w.ts||Date.now()});closeSheet();toast('Saved')}catch(e){toast('Save failed')}break}
+    case'delwant':{const id=draft.id;ask('Remove this place from your list?',async()=>{try{await col.doc(id).delete();closeSheet()}catch{toast('Remove failed')}},'Remove');break}
+    case'export':doExport();break;
+    case'findnear':findNear();break;
+    case'import':$('#imp').click();break;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;if(!S.q.trim())S.near=null;$('#list').innerHTML=listSpots();drawNear()}});
+document.addEventListener('keydown',e=>{if(e.target.id==='q'&&e.key==='Enter'){e.preventDefault();e.target.blur();findNear()}});
+document.addEventListener('change',e=>{
+  const id=e.target.id;
+  if(id==='f-city'||id==='f-cuisine'||id==='f-type'){S[id.slice(2)]=e.target.value;render()}
+  if(id==='r-city'){S.rCity=e.target.value;render()}
+  if(id==='imp'&&e.target.files[0])doImport(e.target.files[0]);
+  if(id==='gkey'){LS.set('gkey',e.target.value.trim());toast(e.target.value.trim()?'Google key saved':'Using OpenStreetMap')}
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+
+function snap(){}
+/* ---------- data (IndexedDB on this device) ---------- */
+const IDB={d:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('all-out-bites',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('photos')};r.onsuccess=()=>{this.d=r.result;res()};r.onerror=()=>rej(r.error)})},
+  run(st,mode,fn){return new Promise((res,rej)=>{const t=this.d.transaction(st,mode);const q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&'result' in q?q.result:undefined);t.onerror=t.onabort=()=>rej(t.error||new Error('storage error'))})}};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function load(){
+  const all=await IDB.run('items','readonly',st=>st.getAll());const P={},V={},W={};
+  for(const b of all){if(b.kind==='place')P[b.id]=b;else if(b.kind==='visit')V[b.id]=b;else if(b.kind==='want')W[b.id]=b}
+  S.places=P;S.visits=V;S.wants=W;S.loaded=true;refresh();
+}
+col={doc:(id=rid())=>({id,
+  set:async b=>{const old=S.visits[id]?.photo;await IDB.run('items','readwrite',st=>st.put({...b,id}));if(old&&old!==b.photo)await delPhoto(old);await load()},
+  delete:async()=>{const ph=S.visits[id]?.photo;await IDB.run('items','readwrite',st=>st.delete(id));if(ph)await delPhoto(ph);await load()}})};
+async function delPhoto(id){try{await IDB.run('photos','readwrite',st=>st.delete(id));if(urls[id])URL.revokeObjectURL(urls[id]);delete urls[id]}catch{}}
+assets={upload:async b=>{const id='ph_'+rid();await IDB.run('photos','readwrite',st=>st.put(b,id));urls[id]=URL.createObjectURL(b);return{id}}};
+render();
+(async()=>{
+  try{
+    await IDB.open();
+    const ks=await IDB.run('photos','readonly',st=>st.getAllKeys()),bs=await IDB.run('photos','readonly',st=>st.getAll());
+    ks.forEach((k,i)=>{if(bs[i])urls[k]=URL.createObjectURL(bs[i])});
+    await load();
+    try{S.persisted=await navigator.storage?.persist?.()}catch{}
+  }catch(e){S.err='This browser blocked storage (private browsing?), so nothing can be saved.';S.loaded=true;render()}
+  if(S.sort==='near')getLoc().then(refresh).catch(()=>{});
+})();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
